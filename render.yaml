@@ -1,0 +1,23 @@
+# STEP 7: Render deployment configuration
+# WHY: render.yaml tells Render exactly how to build and start our FastAPI app.
+#      When you connect this repo to Render, it reads this file automatically.
+#      No manual dashboard config needed — everything is defined as code.
+
+services:
+  - type: web
+    name: fastapi-from-zero
+    runtime: python
+    # WHY: Render runs buildCommand once after each deploy to install dependencies.
+    buildCommand: pip install -r requirements.txt
+    # WHY: startCommand launches the FastAPI app via uvicorn.
+    #      --host 0.0.0.0 makes it reachable from outside the container.
+    #      $PORT is set by Render automatically — always use it, never hardcode a port.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      # WHY: sync:false means Render will NOT sync these from a file — you set them
+      #      manually in the Render dashboard under Environment Variables.
+      #      This keeps secrets out of the repo entirely.
+      - key: OPENWEATHER_API_KEY
+        sync: false
+      - key: MONGODB_URL
+        sync: false
